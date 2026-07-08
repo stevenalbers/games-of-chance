@@ -225,6 +225,54 @@ export default class GameRoom implements Party.Server {
   }
 
   // -------------------------------------------------------------------------
+  // handleStartRound — validate host authority and phase, then begin round
+  // Requirements: 6.1, 6.2, 6.3, 6.4, 12.2, 12.3
+  // -------------------------------------------------------------------------
+
+  private handleStartRound(connection: Party.Connection) {
+    const player = this.state.players[connection.id]
+
+    // Guard: only host may start a round (Req 6.3)
+    if (!player || player.role !== "host") {
+      this.sendError(connection, "NOT_HOST", "Only the host can start a round")
+      return
+    }
+
+    // Guard: round can only be started from LOBBY or RESULT phase (Req 6.1)
+    const phase = this.state.round.phase
+    if (phase !== "LOBBY" && phase !== "RESULT") {
+      this.sendError(connection, "WRONG_PHASE", "Cannot start round from current phase")
+      return
+    }
+
+    this.beginRound()
+  }
+
+  // -------------------------------------------------------------------------
+  // beginRound — transition to PICKING, arm deadline, broadcast, schedule resolve
+  // Requirements: 6.2, 6.4, 12.2, 12.3
+  // -------------------------------------------------------------------------
+
+  private beginRound() {
+    const plugin = registry.lookup(this.state.config.gameType)
+    const now = Date.now()
+
+    this.state.round = {
+      phase: "PICKING",
+      roundNumber: this.state.round.roundNumber + 1,
+      pickDeadlineMs: now + plugin.pickWindowMs,
+      picks: {},
+      result: null,
+      resolvedAt: null,
+    }
+
+    this.broadcastState()
+
+    // Schedule automatic resolution after the pick window (Req 6.4, 12.2)
+    this.scheduleResolve(plugin.pickWindowMs)
+  }
+
+  // -------------------------------------------------------------------------
   // handleSubmitPick — process a player's pick submission
   // Requirements: 7.2, 7.3, 8.3, 8.5, 8.6, 8.7
   // -------------------------------------------------------------------------
@@ -334,12 +382,47 @@ export default class GameRoom implements Party.Server {
   }
 
   // -------------------------------------------------------------------------
-  // resolveRound — stub; full implementation in task 4.12 (Req 9.1–9.5)
+  // resolveRound — resolve picks, score the round, update leaderboard
+  // Requirements: 9.1, 9.2, 9.4, 9.5, 10.1, 10.2, 11.1, 11.2, 11.3, 11.4
   // -------------------------------------------------------------------------
 
   private async resolveRound() {
-    // Idempotency guard — full implementation added in task 4.12
+    // Idempotency guard (Req 9.6)
     if (this.state.round.phase !== "PICKING") return
-    console.log("[GameRoom] resolveRound called (stub — full implementation in task 4.12)")
+
+    // Transition to RESOLVING and broadcast (Req 9.1)
+    this.state.round = { ...this.state.round, phase: "RESOLVING" }
+    this.broadcastState()
+
+    // Resolve the round via plugin (Req 9.2, 9.3)
+    const plugin = registry.lookup(this.state.config.gameType)
+    const picks = this.state.round.picks as Record<string, never>
+    const result = plugin.resolveRound(picks)
+
+    // Score the round (Req 9.4, 9.5)
+    const players = Object.values(this.state.players)
+    const deltas = plugin.scoreRound(picks, result, players)
+
+    // Accumulate deltas into gameScores (Req 11.1 — scores never decrease)
+    for (const [playerId, delta] of Object.entries(deltas)) {
+      this.state.gameScores[playerId] = (this.state.gameScores[playerId] ?? 0) + delta
+    }
+
+    // Transition to RESULT with result and resolvedAt (Req 10.1)
+    this.state.round = {
+      ...this.state.round,
+      phase: "RESULT",
+      result,
+      resolvedAt: Date.now(),
+    }
+
+    // Compute and store updated leaderboard (Req 11.2, 11.3, 11.4)
+    this.state.gameLeaderboard = plugin.computeGameLeaderboard(
+      Object.values(this.state.players),
+      this.state.gameScores,
+    )
+
+    // Broadcast final RESULT state to all clients (Req 10.1, 10.2)
+    this.broadcastState()
   }
 }

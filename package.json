@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "pnpm -r build",
-    "dev": "pnpm -r --parallel dev",
+    "dev": "partykit dev",
+    "deploy": "pnpm --filter @games-of-chance/client build && partykit deploy",
     "test": "pnpm -r test",
     "test:run": "pnpm -r test:run",
     "typecheck": "pnpm -r typecheck",

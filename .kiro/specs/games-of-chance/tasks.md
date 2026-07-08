@@ -65,7 +65,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property CT-3: Validation Exclusivity** — for any arbitrary value, `validatePick` returns `true` if and only if the value is `{ side: "HEADS" }` or `{ side: "TAILS" }`
     - **Validates: Requirements 8.6**
 
-- [ ] 4. Implement server package — `GameRoom` PartyServer (core room engine)
+- [x] 4. Implement server package — `GameRoom` PartyServer (core room engine)
   - [x] 4.1 Implement room state initialization and `onStart`
     - Write `packages/server/src/room.ts` implementing `PartyServer`
     - Initialize `LiveRoomState` with default `RoomConfig` (gameType `"coin-toss"`, `maxPlayers: 10`, `placementPoints` default)
@@ -74,7 +74,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - Register `CoinTossPlugin` via `registry` on startup
     - _Requirements: 2.5, 5.1, 16.5_
 
-  - [ ] 4.2 Implement `onConnect`, `onClose`, and `broadcastState`
+  - [x] 4.2 Implement `onConnect`, `onClose`, and `broadcastState`
     - `onConnect`: send full `STATE_SYNC` to the newly connected client immediately
     - `onClose`: mark player `connected: false`; if disconnected player was host, start 60-second promotion timer; check if disconnection unblocks round resolution (all remaining connected players have picked)
     - `broadcastState`: serialize `RoomState` and call `this.party.broadcast`
@@ -84,7 +84,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 7: Broadcast Atomicity** — for any state mutation, all connected clients in the in-memory test harness receive an identical `STATE_SYNC` payload for that state version
     - **Validates: Requirements 4.2, 4.3, 6.2, 10.1, 10.2**
 
-  - [ ] 4.4 Implement `JOIN` message handler
+  - [x] 4.4 Implement `JOIN` message handler
     - Parse `JOIN` payload; enforce `maxPlayers` limit (return `ERROR { ROOM_FULL }` if exceeded)
     - If no host exists and role is `"host"`, assign host role; otherwise demote to `"player"`
     - Add player to `state.players`; broadcast state
@@ -94,7 +94,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 3: Host Uniqueness** — for any sequence of JOIN messages (with varied roles) and disconnections, exactly one connected player holds `"host"` at any time when the room is non-empty
     - **Validates: Requirements 3.1, 3.2, 3.3**
 
-  - [ ] 4.6 Implement `START_ROUND` message handler and `beginRound`
+  - [x] 4.6 Implement `START_ROUND` message handler and `beginRound`
     - Guard: reject with `ERROR { NOT_HOST }` if sender is not host
     - Guard: reject with `ERROR { WRONG_PHASE }` if phase is not `LOBBY` or `RESULT`
     - `beginRound`: set phase to `PICKING`, increment `roundNumber`, reset picks, set `pickDeadlineMs = now() + plugin.pickWindowMs`, broadcast state, schedule `resolveRound` after `pickWindowMs`
@@ -104,7 +104,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 8: Authorization Guards** — for any non-host sender, `START_ROUND` returns `ERROR { NOT_HOST }` and room state is unchanged
     - **Validates: Requirements 6.3**
 
-  - [ ] 4.8 Implement `SUBMIT_PICK` message handler
+  - [x] 4.8 Implement `SUBMIT_PICK` message handler
     - Guard: reject with `ERROR { WRONG_PHASE }` if phase is not `PICKING`
     - Guard: reject with `ERROR { DEADLINE_PASSED }` if `currentTime() > pickDeadlineMs`
     - Guard: reject with `ERROR { INVALID_PICK }` if `plugin.validatePick` returns false
@@ -125,7 +125,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 2: Pick Immutability** — for any player who has received a `PICK_ACK`, subsequent `SUBMIT_PICK` messages leave the stored pick unchanged
     - **Validates: Requirements 8.5**
 
-  - [ ] 4.12 Implement `resolveRound` and score accumulation
+  - [x] 4.12 Implement `resolveRound` and score accumulation
     - Idempotency guard: if phase is not `PICKING`, return immediately without changes
     - Transition to `RESOLVING`, broadcast state
     - Call `plugin.resolveRound(picks)` to get result
@@ -163,10 +163,10 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 10: Disconnection Safety** — in `PICKING` phase, when all remaining connected players have submitted picks, a player disconnecting SHALL NOT block round resolution
     - **Validates: Requirements 8.7**
 
-- [ ] 5. Checkpoint — server unit tests pass
+- [x] 5. Checkpoint — server unit tests pass
   - Ensure all server-side unit and property tests pass, ask the user if questions arise.
 
-- [ ] 6. Implement client package — project setup and Zustand store
+- [x] 6. Implement client package — project setup and Zustand store
   - [x] 6.1 Scaffold Vite + React 18 + TypeScript + Tailwind CSS client
     - Initialize `packages/client` with Vite using `react-ts` template
     - Install and configure Tailwind CSS, `partysocket`, `zustand`, `framer-motion`
@@ -181,7 +181,7 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - `connectionStatus` transitions: `"connecting"` → `"connected"` / `"disconnected"` / `"error"`
     - _Requirements: 13.6_
 
-  - [ ] 6.3 Implement `usePartySocket` hook
+  - [x] 6.3 Implement `usePartySocket` hook
     - Write `packages/client/src/hooks/usePartySocket.ts`
     - Instantiate `PartySocket` with `host` and `room` params
     - Wire `message` events to Zustand store dispatch (handle `STATE_SYNC`, `PICK_ACK`, `ERROR`)
@@ -193,13 +193,13 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 16: Reconnection Backoff Sequence** — for any sequence of reconnection attempts, the delay sequence starts at 500 ms, doubles each attempt, and is capped at 30 000 ms
     - **Validates: Requirements 13.2**
 
-- [ ] 7. Implement client package — routing and entry views
-  - [ ] 7.1 Implement app router and entry point
+- [x] 7. Implement client package — routing and entry views
+  - [x] 7.1 Implement app router and entry point
     - Write `packages/client/src/App.tsx` with client-side routing (React Router or equivalent)
     - Routes: `/create` (room creation), `/:roomId` (join/game view)
     - _Requirements: 2.1, 2.3_
 
-  - [ ] 7.2 Implement room creation page (`/create`)
+  - [x] 7.2 Implement room creation page (`/create`)
     - Generate UUID v4 `roomId` client-side on mount
     - Render shareable URL containing `roomId` and a "Copy Link" button
     - Render host name input (non-empty required) and "Create Room" button
@@ -207,14 +207,14 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - Hardcode `gameType = "coin-toss"` — no selection UI for MVP
     - _Requirements: 2.1, 2.2, 2.4, 4.1_
 
-  - [ ] 7.3 Implement join page (`/:roomId`)
+  - [x] 7.3 Implement join page (`/:roomId`)
     - Pre-populate `roomId` from URL param
     - Render player name input (non-empty required) and "Join Room" button
     - On submit: call `store.connect(roomId, name, "player")`
     - _Requirements: 2.3, 4.1_
 
-- [ ] 8. Implement client package — LobbyView
-  - [ ] 8.1 Implement `LobbyView` component
+- [x] 8. Implement client package — LobbyView
+  - [x] 8.1 Implement `LobbyView` component
     - Write `packages/client/src/views/LobbyView.tsx`
     - Display connected player list (names, `connected` badge)
     - Display shareable room URL with copy button
@@ -222,13 +222,13 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - On "Start Round" click: call `store.startRound()` which sends `START_ROUND`
     - _Requirements: 5.2, 5.3, 6.1, 12.1_
 
-  - [ ] 8.2 Implement `ConnectionStatus` component
+  - [x] 8.2 Implement `ConnectionStatus` component
     - Write `packages/client/src/components/ConnectionStatus.tsx`
     - Display `"connecting" | "connected" | "disconnected" | "error"` derived from `useGameStore`
     - _Requirements: 13.6_
 
-- [ ] 9. Implement client package — coin toss game UI
-  - [ ] 9.1 Implement `PickWidget` component
+- [x] 9. Implement client package — coin toss game UI
+  - [x] 9.1 Implement `PickWidget` component
     - Write `packages/client/src/games/coin-toss/PickWidget.tsx`
     - Render Heads and Tails buttons (minimum 64 px tap height, full-width on mobile)
     - Enable buttons only during `PICKING` phase before pick is submitted
@@ -238,29 +238,29 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - On button click: call `store.submitPick({ side: "HEADS" | "TAILS" })`
     - _Requirements: 7.1, 7.4, 8.1, 8.2, 8.4, 14.2_
 
-  - [ ] 9.2 Implement `ResultDisplay` component
+  - [x] 9.2 Implement `ResultDisplay` component
     - Write `packages/client/src/games/coin-toss/ResultDisplay.tsx`
     - Display outcome (`"HEADS"` / `"TAILS"`) prominently
     - List players who guessed correctly and each player's score delta (`+1` / `+0`)
     - Stack vertically on mobile viewports (outcome → winner list → score deltas)
     - _Requirements: 10.3, 10.4, 14.4_
 
-  - [ ] 9.3 Implement `CoinFlipAnimation` component (placeholder)
+  - [x] 9.3 Implement `CoinFlipAnimation` component (placeholder)
     - Write `packages/client/src/games/coin-toss/CoinFlipAnimation.tsx`
     - For MVP: render a simple visual placeholder (static coin face or CSS transition) that shows `"HEADS"` or `"TAILS"` side based on `result.outcome`
     - Accept `onAnimationComplete` callback; fire it after a brief timeout to transition to `ResultDisplay`
     - Animation synchronization via `flippedAt` is stubbed (post-MVP polish per Requirement A)
     - _Requirements: 10.3_
 
-  - [ ] 9.4 Implement `CoinTossContainer` and `GameView`
+  - [x] 9.4 Implement `CoinTossContainer` and `GameView`
     - Write `packages/client/src/games/coin-toss/CoinTossContainer.tsx`
     - Render `PickWidget` during `PICKING` phase
     - Render `CoinFlipAnimation` during `RESOLVING` and `RESULT` phases, then `ResultDisplay` after animation completes
     - Write `packages/client/src/views/GameView.tsx` as the shared shell that renders `CoinTossContainer`, `LobbyView` (player list + host controls), and `Leaderboard`
     - _Requirements: 5.2, 5.3, 10.3, 10.4_
 
-- [ ] 10. Implement client package — leaderboard
-  - [ ] 10.1 Implement `Leaderboard` component
+- [x] 10. Implement client package — leaderboard
+  - [x] 10.1 Implement `Leaderboard` component
     - Write `packages/client/src/components/Leaderboard.tsx`
     - Render `gameLeaderboard` entries: rank, player name, game score
     - Re-render on every `STATE_SYNC` update
@@ -271,24 +271,24 @@ Implement the monorepo scaffold, shared types, PartyKit server (room engine + Co
     - **Property 18: Leaderboard Entry Completeness** — for any leaderboard entry, the rendered output contains the player's name, cumulative score, and rank
     - **Validates: Requirements 11.6**
 
-- [ ] 11. Checkpoint — full client + server integration
+- [x] 11. Checkpoint — full client + server integration
   - Ensure all tests pass and the full room lifecycle works end-to-end (create room → join → round → results → next round). Ask the user if questions arise.
 
-- [ ] 12. Implement deployment configuration
-  - [ ] 12.1 Configure `partykit.json` and Cloudflare Pages build settings
+- [x] 12. Implement deployment configuration
+  - [x] 12.1 Configure `partykit.json` and Cloudflare Pages build settings
     - Set `main` in `partykit.json` to the compiled server entry point
     - Set `serve` to `packages/client/dist` for Cloudflare Pages co-hosting
     - Configure `compatibilityDate` and allowed origins for CORS
     - Add `VITE_PARTYKIT_HOST` to the client build environment
     - _Requirements: 15.2, 15.3, 15.4, 15.5_
 
-  - [ ] 12.2 Verify end-to-end build pipeline
+  - [x] 12.2 Verify end-to-end build pipeline
     - Run `pnpm -r build` and confirm all packages compile without type errors
     - Confirm `packages/client/dist` contains a valid static bundle
     - Confirm `packages/server` entry point is resolvable by `partykit.json`
     - _Requirements: 1.6, 15.1, 15.2_
 
-- [ ] 13. Final checkpoint — all tests pass
+- [x] 13. Final checkpoint — all tests pass
   - Ensure all unit, property, and integration tests pass. Ask the user if questions arise.
 
 ---

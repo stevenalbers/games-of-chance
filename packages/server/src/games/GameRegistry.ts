@@ -1,7 +1,7 @@
 // packages/server/src/games/GameRegistry.ts
 import type { GamePlugin, GameType } from "@games-of-chance/shared"
 
-class GameRegistry {
+export class GameRegistry {
   private plugins = new Map<GameType, GamePlugin>()
 
   register(plugin: GamePlugin): void {

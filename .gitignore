@@ -1,1 +1,28 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Build output — compiled JS, declarations, source maps
+dist/
+dist-types/
+*.tsbuildinfo
+
+# Vite / client bundle
+packages/client/dist/
+
+# Environment files (keep .env.example, ignore actual secrets)
+.env
+.env.local
+.env.*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.suo
+*.user
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# pnpm
+.pnpm-store/
