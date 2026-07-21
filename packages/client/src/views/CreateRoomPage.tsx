@@ -1,9 +1,8 @@
 import { useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/useGameStore'
+import { GameView } from './GameView'
 
 function generateRoomId(): string {
-  // Use crypto.randomUUID() for UUID v4 (128-bit entropy, Req 2.2)
   return crypto.randomUUID()
 }
 
@@ -11,8 +10,8 @@ export function CreateRoomPage() {
   const [roomId] = useState(generateRoomId)
   const [name, setName] = useState('')
   const [copied, setCopied] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const connect = useGameStore(s => s.connect)
-  const navigate = useNavigate()
 
   const shareableUrl = `${window.location.origin}/${roomId}`
 
@@ -26,7 +25,12 @@ export function CreateRoomPage() {
     e.preventDefault()
     if (!name.trim()) return
     connect(roomId, name.trim(), 'host')
-    navigate(`/${roomId}`)
+    setSubmitted(true)
+  }
+
+  // Once submitted, hand off to GameView (handles connecting state itself)
+  if (submitted) {
+    return <GameView />
   }
 
   return (

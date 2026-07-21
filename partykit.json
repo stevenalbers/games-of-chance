@@ -1,16 +1,5 @@
 {
   "name": "games-of-chance",
   "main": "packages/server/src/room.ts",
-  "compatibilityDate": "2024-01-01",
-  "serve": {
-    "path": "packages/client/dist"
-  },
-  "parties": {
-    "main": "packages/server/src/room.ts"
-  },
-  "cors": {
-    "origins": [
-      "https://games-of-chance.pages.dev"
-    ]
-  }
+  "compatibilityDate": "2024-01-01"
 }

@@ -9,6 +9,12 @@ dist-types/
 # Vite / client bundle
 packages/client/dist/
 
+# Vite dependency pre-bundle cache
+.vite/
+
+# PartyKit local dev state
+.partykit/
+
 # Environment files (keep .env.example, ignore actual secrets)
 .env
 .env.local
@@ -19,6 +25,7 @@ packages/client/dist/
 Thumbs.db
 *.suo
 *.user
+desktop.ini
 
 # IDE
 .vscode/settings.json
@@ -26,3 +33,14 @@ Thumbs.db
 
 # pnpm
 .pnpm-store/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Coverage
+coverage/
+
+# Vitest
+.vitest/

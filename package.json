@@ -5,13 +5,14 @@
   "scripts": {
     "build": "pnpm -r build",
     "dev": "partykit dev",
-    "deploy": "pnpm --filter @games-of-chance/client build && partykit deploy",
+    "deploy": "pnpm --filter @games-of-chance/client build && pnpm --filter @games-of-chance/server deploy",
     "test": "pnpm -r test",
     "test:run": "pnpm -r test:run",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint"
   },
   "devDependencies": {
+    "partykit": "^0.0.115",
     "typescript": "^5.5.0"
   },
   "engines": {

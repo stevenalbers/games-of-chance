@@ -6,18 +6,20 @@ import { GameView } from './GameView'
 export function JoinRoomPage() {
   const { roomId } = useParams<{ roomId: string }>()
   const [name, setName] = useState('')
+  const [submitted, setSubmitted] = useState(false)
   const connect = useGameStore(s => s.connect)
-  const roomState = useGameStore(s => s.roomState)
   const connectionStatus = useGameStore(s => s.connectionStatus)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !roomId) return
     connect(roomId, name.trim(), 'player')
+    setSubmitted(true)
   }
 
-  // Once connected and room state arrives, hand off to GameView
-  if (connectionStatus === 'connected' && roomState) {
+  // Once the user has submitted their name, hand off to GameView
+  // (GameView handles the connecting/connected/error states itself)
+  if (submitted) {
     return <GameView />
   }
 

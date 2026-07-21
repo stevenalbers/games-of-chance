@@ -13,7 +13,7 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "partykit": "^0.0.108",
+    "partykit": "^0.0.115",
     "@games-of-chance/shared": "workspace:*"
   },
   "devDependencies": {
